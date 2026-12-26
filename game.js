@@ -8,8 +8,9 @@
   const key=(x,y)=>`${x},${y}`,coord=(x,y)=>`${String.fromCharCode(65+y)}${x+1}`;
   const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
   const alive=s=>s.hp>0&&!s.extracted,crew=()=>state.survivors.filter(s=>s.hp>0&&!s.extracted);
-  function freshState(){return{round:1,active:0,mode:'move',supplies:0,kills:0,noise:0,status:'playing',zombies:[{id:1,x:0,y:2},{id:2,x:6,y:2},{id:3,x:3,y:0}],nextZombieId:4,searched:[],survivors:[
-    {id:'mara',name:'Mara Voss',call:'SCAVENGER',initial:'M',x:2,y:6,hp:2,ap:3,weapon:'9MM PISTOL',range:2,chance:.75,style:'mara',kind:'pistol',extracted:false},
+  function loadCustomSurvivor(){try{const saved=JSON.parse(localStorage.getItem('deadzone-survivor'));if(saved&&saved.name)return saved;}catch(_){}}
+  function freshState(){const saved=loadCustomSurvivor();return{round:1,active:0,mode:'move',supplies:0,kills:0,noise:0,status:'playing',zombies:[{id:1,x:0,y:2},{id:2,x:6,y:2},{id:3,x:3,y:0}],nextZombieId:4,searched:[],survivors:[
+    saved||{id:'mara',name:'Mara Voss',call:'SCAVENGER',initial:'M',x:2,y:6,hp:2,ap:3,weapon:'9MM PISTOL',range:2,chance:.75,style:'mara',kind:'pistol',extracted:false},
     {id:'jax',name:'Jax Mercer',call:'BREACHER',initial:'J',x:4,y:6,hp:2,ap:3,weapon:'PUMP SHOTGUN',range:1,chance:.72,style:'jax',kind:'shotgun',extracted:false}
   ],log:[{text:'Radio check. The district is crawling.',time:'08:00',kind:''}]};}
   function init(){state=freshState();buildBoard();bindControls();render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});}
@@ -17,11 +18,18 @@
   function bindControls(){
     document.querySelectorAll('.action-btn').forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.action)));
     $('endTurnBtn').addEventListener('click',()=>endRound());$('switchBtn').addEventListener('click',switchSurvivor);
-    $('newGameBtn').addEventListener('click',resetGame);$('playAgainBtn').addEventListener('click',resetGame);
+    $('newGameBtn').addEventListener('click',openCreator);$('playAgainBtn').addEventListener('click',openCreator);
+    $('closeCreatorBtn').addEventListener('click',()=>{$('creatorOverlay').hidden=true;});
+    $('deployBtn').addEventListener('click',deployCustomSurvivor);
+    $('creatorName').addEventListener('input',updateCreatorPortrait);
+    document.querySelectorAll('.color-choice').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.color-choice').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');updateCreatorPortrait();}));
     $('soundBtn').addEventListener('click',()=>{audioOn=!audioOn;$('soundBtn').classList.toggle('muted',!audioOn);showToast(audioOn?'Sound on':'Sound off');});
     document.addEventListener('keydown',e=>{if(e.target.matches('button'))return;if(e.key==='1')setMode('move');if(e.key==='2')setMode('search');if(e.key==='3')setMode('attack');if(e.key===' '){e.preventDefault();endRound();}});
   }
-  function resetGame(){state=freshState();$('resultOverlay').hidden=true;$('fieldReport').textContent='The quarantine line fell at dawn. Three supply crates are marked in the district. Grab them and make it back to extraction.';render();showToast('New mission started');}
+  function resetGame(){state=freshState();$('resultOverlay').hidden=true;$('creatorOverlay').hidden=true;$('fieldReport').textContent='The quarantine line fell at dawn. Three supply crates are marked in the district. Grab them and make it back to extraction.';render();showToast('New mission started');}
+  function openCreator(){const saved=loadCustomSurvivor();$('creatorName').value=saved?.name||'Mara Voss';document.querySelectorAll('.color-choice').forEach(b=>b.classList.toggle('selected',(saved?.style||'mara')===b.dataset.style));updateCreatorPortrait();$('creatorOverlay').hidden=false;$('creatorName').focus();}
+  function updateCreatorPortrait(){const name=$('creatorName').value.trim()||'Mara Voss';const style=document.querySelector('.color-choice.selected')?.dataset.style||'mara';const portrait=$('creatorPortrait');portrait.textContent=name.charAt(0).toUpperCase();portrait.className=`creator-avatar avatar-${style}`;}
+  function deployCustomSurvivor(){const name=$('creatorName').value.trim();if(!name){showToast('Enter a call name for your survivor.');$('creatorName').focus();return;}const role=$('creatorRole').value;const style=document.querySelector('.color-choice.selected')?.dataset.style||'mara';const configs={scavenger:{call:'SCAVENGER',weapon:'9MM PISTOL',range:2,chance:.75,kind:'pistol'},medic:{call:'FIELD MEDIC',weapon:'9MM PISTOL',range:2,chance:.78,kind:'pistol'},breacher:{call:'BREACHER',weapon:'PUMP SHOTGUN',range:1,chance:.72,kind:'shotgun'},hunter:{call:'HUNTER',weapon:'HUNTING RIFLE',range:3,chance:.68,kind:'pistol'}};const config=configs[role];const survivor={id:'custom',name,call:config.call,initial:name.charAt(0).toUpperCase(),x:2,y:6,hp:2,ap:3,weapon:config.weapon,range:config.range,chance:config.chance,style,kind:config.kind,extracted:false};try{localStorage.setItem('deadzone-survivor',JSON.stringify(survivor));}catch(_){}resetGame();addLog(`<strong>${name}</strong> joined the rescue team as ${config.call}.`,'good');render();}
   function setMode(mode){if(state.status!=='playing')return;state.mode=mode;document.querySelectorAll('.action-btn').forEach(btn=>btn.classList.toggle('selected',btn.dataset.action===mode));const hints={move:'Tap an adjacent tile to move.',search:'Tap your tile to search this room.',attack:'Tap an infected tile in weapon range.'};$('mapHint').textContent=hints[mode];renderBoard();}
   function switchSurvivor(){if(state.status!=='playing')return;const next=state.survivors.findIndex((s,i)=>i!==state.active&&alive(s)&&s.ap>0);if(next<0){showToast('No other survivor ready');return;}state.active=next;render();tone(420);}
   function selectSurvivor(id){const index=state.survivors.findIndex(s=>s.id===id);if(index<0||!alive(state.survivors[index]))return;state.active=index;render();}
