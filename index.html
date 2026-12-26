@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Crownfall Kingdom</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="game" aria-label="Crownfall Kingdom game"></canvas>
+
+  <div id="hud">
+    <div class="brand"><span class="crown">♛</span><span>CROWN<span>FALL</span></span></div>
+    <div class="coins"><span class="coin">●</span><b id="coins">8</b></div>
+    <div class="day">DAY <b id="day">1</b></div>
+    <div class="time"><span id="timeIcon">☀</span></div>
+  </div>
+
+  <div id="message"></div>
+
+  <div id="merchant">
+    <button class="hire worker" data-type="worker"><span class="portrait">♟</span><span class="name">WORKER</span><span class="price"><i>●</i> 3</span></button>
+    <button class="hire archer" data-type="archer"><span class="portrait">♟</span><span class="name">ARCHER</span><span class="price"><i>●</i> 6</span></button>
+  </div>
+
+  <div id="controls">
+    <button id="left" aria-label="Move left">◀</button>
+    <button id="jump" aria-label="Jump">▲</button>
+    <button id="right" aria-label="Move right">▶</button>
+  </div>
+
+  <div id="start" class="overlay">
+    <div class="panel">
+      <div class="mark">♛</div>
+      <h1>CROWN<span>FALL</span></h1>
+      <p>Build. Defend. Rule.</p>
+      <button id="play">BEGIN REIGN</button>
+    </div>
+  </div>
+
+  <div id="gameover" class="overlay hidden">
+    <div class="panel">
+      <div class="mark">♛</div>
+      <h1>THE KINGDOM<br><span>FELL</span></h1>
+      <p id="finalText">You survived 0 days</p>
+      <button id="retry">REIGN AGAIN</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
