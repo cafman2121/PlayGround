@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#111619">
+  <meta name="description" content="A touch-first tactical zombie survival board game.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%A0%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <title>Deadzone: Last Stand</title>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Deadzone home"><span class="brand-mark">☠</span><span><b>DEADZONE</b><small>LAST STAND</small></span></a>
+      <div class="top-mission"><span class="live-dot"></span><span>MISSION 01</span><b>THE SUPPLY RUN</b></div>
+      <button id="soundBtn" class="icon-button" aria-label="Toggle sound" title="Toggle sound">♫</button>
+      <button id="newGameBtn" class="new-game">↻ <span>NEW GAME</span></button>
+    </header>
+    <section class="status-strip" aria-label="Mission status">
+      <div class="status-title"><span class="eyebrow">OBJECTIVE</span><strong>Recover supplies &amp; extract</strong></div>
+      <div class="objective-progress"><div class="progress-copy"><span id="supplyCount">0 / 3</span><span>SUPPLY CRATES</span></div><div class="progress-track"><i id="supplyProgress"></i></div></div>
+      <div class="round-readout"><span class="eyebrow">ROUND</span><strong id="roundNum">01</strong></div>
+      <div class="noise-readout"><span class="noise-symbol">◉</span><span><small>NOISE</small><b id="noiseNum">00</b></span></div>
+    </section>
+    <div class="game-layout">
+      <section class="board-panel" aria-label="Game board">
+        <div class="board-heading"><div><span class="eyebrow">SECTOR 7G · ABANDONED DISTRICT</span><h1>Get in. Get out.</h1></div><div class="board-coords">N <span>↑</span></div></div>
+        <div class="map-frame"><div id="board" class="board" role="grid" aria-label="Tactical map"></div><div class="map-legend"><span><i class="legend-dot survivor-dot"></i> SURVIVOR</span><span><i class="legend-dot zombie-dot"></i> INFECTED</span><span><i class="legend-dot crate-dot">✦</i> SEARCH</span><span><i class="legend-dot exit-dot">⇧</i> EXTRACTION</span></div></div>
+        <div class="map-footer"><span><i class="signal-icon">⌁</i> RADIO LINK <b>STABLE</b></span><span id="mapHint">Select an action, then tap a tile.</span></div>
+      </section>
+      <aside class="side-panel">
+        <div class="panel-heading"><div><span class="eyebrow">YOUR CREW</span><h2>Survivors <span id="crewCount">02</span></h2></div><span class="crew-status"><i></i> ACTIVE</span></div>
+        <div id="survivorList" class="survivor-list"></div>
+        <section class="mission-card"><div class="mission-card-top"><span class="eyebrow">FIELD REPORT</span><span class="report-stamp">LIVE</span></div><p id="fieldReport">The quarantine line fell at dawn. Three supply crates are marked in the district. Grab them and make it back to extraction.</p><div class="mission-meta"><span>THREAT <b id="threatLabel">LOW</b></span><span>ELIMS <b id="killCount">00</b></span></div></section>
+        <section class="log-section"><div class="log-heading"><span class="eyebrow">COMMS LOG</span><span class="log-live"><i></i> LIVE</span></div><div id="eventLog" class="event-log" aria-live="polite"></div></section>
+        <div class="sidebar-tip"><span>✦</span> Search marked rooms. Noise draws the horde.</div>
+      </aside>
+    </div>
+    <footer class="action-dock">
+      <div class="active-survivor"><div id="activePortrait" class="portrait portrait-mara">M</div><div><span class="eyebrow">ACTIVE SURVIVOR</span><strong id="activeName">Mara Voss</strong><small id="activeWeapon">9MM PISTOL</small></div><button id="switchBtn" class="switch-btn" aria-label="Switch survivor">⇄</button></div>
+      <div class="action-divider"></div>
+      <div id="actionButtons" class="action-buttons">
+        <button class="action-btn selected" data-action="move"><span class="action-icon">↗</span><span><b>MOVE</b><small>1 ACTION</small></span><kbd>1</kbd></button>
+        <button class="action-btn" data-action="search"><span class="action-icon">⌕</span><span><b>SEARCH</b><small>1 ACTION</small></span><kbd>2</kbd></button>
+        <button class="action-btn" data-action="attack"><span class="action-icon">⌖</span><span><b>ATTACK</b><small>1 ACTION</small></span><kbd>3</kbd></button>
+      </div>
+      <div class="dock-right"><div class="actions-left"><span class="eyebrow">ACTIONS LEFT</span><div id="actionPips" class="action-pips"><i></i><i></i><i></i></div></div><button id="endTurnBtn" class="end-turn">END ROUND <span>→</span></button></div>
+    </footer>
+    <div id="toast" class="toast" role="status"></div>
+    <div id="resultOverlay" class="result-overlay" hidden><div class="result-card"><span class="result-icon">✦</span><span class="eyebrow">MISSION REPORT</span><h2 id="resultTitle">MISSION COMPLETE</h2><p id="resultText"></p><button id="playAgainBtn" class="new-game">↻ <span>PLAY AGAIN</span></button></div></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

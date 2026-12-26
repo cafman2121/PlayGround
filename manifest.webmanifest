@@ -1,0 +1,11 @@
+{
+  "name": "Deadzone: Last Stand",
+  "short_name": "Deadzone",
+  "description": "A touch-first tactical zombie survival board game.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101517",
+  "theme_color": "#111619",
+  "icons": []
+}
